@@ -3,22 +3,18 @@ from typing import Optional
 from enum import Enum
 
 class LocationKey(str, Enum):
-    home = "home"
-    temple = "temple"
-    work = "work"
+    kk8 = "kk8"
+    kk10 = "kk10"
+    kk7 = "kk7"
+    kk4 = "kk4"
+    kk3 = "kk3"
     # Add more keys as needed
-
-LOCATION_ADDRESS_MAP = {
-    "home": "123 Jalan ABC, Kuala Lumpur, Malaysia",
-    "temple": "456 Jalan XYZ, Kuala Lumpur, Malaysia",
-    "work": "789 Jalan DEF, Kuala Lumpur, Malaysia",
-    # Add more mappings as needed
-}
 
 class ParticipantBase(BaseModel):
     name: str
     phone: str
-    location: str
+    location: LocationKey  # Only accept predefined keys
+    trip_id: str           # Add trip_id for trip association
 
 class RiderCreate(ParticipantBase):
     pass

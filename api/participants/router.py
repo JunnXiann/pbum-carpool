@@ -1,7 +1,7 @@
-from fastapi import APIRouter, HTTPException, status, Depends
+from fastapi import APIRouter, HTTPException, status
 from typing import List
 from db import db
-from .schemas import RiderCreate, DriverCreate, Participant, LOCATION_ADDRESS_MAP
+from .schemas import RiderCreate, DriverCreate, Participant
 from bson import ObjectId
 
 router = APIRouter()
@@ -14,13 +14,13 @@ def participant_doc_to_model(doc) -> Participant:
         location=doc["location"],
         is_driver=doc.get("is_driver", False),
         capacity=doc.get("capacity"),
+        trip_id=doc.get("trip_id"),
     )
 
 @router.post("/riders", response_model=Participant, status_code=status.HTTP_201_CREATED)
 async def create_rider(rider: RiderCreate):
     doc = rider.model_dump()
     doc["is_driver"] = False
-    doc["location"] = LOCATION_ADDRESS_MAP[doc["location"]]
     result = await db.participants.insert_one(doc)
     doc["_id"] = result.inserted_id
     return participant_doc_to_model(doc)
@@ -29,7 +29,6 @@ async def create_rider(rider: RiderCreate):
 async def create_driver(driver: DriverCreate):
     doc = driver.model_dump()
     doc["is_driver"] = True
-    doc["location"] = LOCATION_ADDRESS_MAP[doc["location"]]
     result = await db.participants.insert_one(doc)
     doc["_id"] = result.inserted_id
     return participant_doc_to_model(doc)
